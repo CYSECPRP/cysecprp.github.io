@@ -20,6 +20,8 @@ const NAV: NavItem[] = [
 
 const SECTION_IDS = ["top", "about", "projects", "lab", "contact"];
 
+const BRAND = "Prajwal.R.P";
+
 export default function Header() {
   const { pathname } = useLocation();
   const active = useActiveSection(SECTION_IDS, pathname === "/");
@@ -63,9 +65,9 @@ export default function Header() {
           to="#top"
           className={styles.brand}
           onNavigate={closeMenu}
-          aria-label={`${site.shortName} — home`}
+          aria-label={`${BRAND} — home`}
         >
-          <ScrambleText text="Prajwal.R.P" highlight="." />
+          <ScrambleText text={BRAND} highlight="." />
         </SectionLink>
         <ul className={styles.list}>
           {NAV.slice(0, 2).map((item) => (

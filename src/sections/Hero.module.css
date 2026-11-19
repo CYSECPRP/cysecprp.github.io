@@ -322,6 +322,53 @@
   }
 }
 
+/* Entrance: blocks rise out of a mask rather than fading, so text never shows at reduced contrast. */
+.status {
+  --hero-i: 0;
+}
+.info {
+  --hero-i: 1;
+}
+.kicker {
+  --hero-i: 2;
+}
+.lead {
+  --hero-i: 3;
+}
+.actions {
+  --hero-i: 4;
+}
+.side {
+  --hero-i: 5;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero[data-play] [data-hero-fade] {
+    animation: hero-rise 1s cubic-bezier(0.215, 0.61, 0.355, 1) both;
+    animation-delay: calc(0.35s + var(--hero-i, 0) * 0.08s);
+  }
+
+  .hero[data-play] [data-hero-visual] {
+    animation: hero-visual 1.6s cubic-bezier(0.215, 0.61, 0.355, 1) both;
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    visibility: hidden;
+    clip-path: inset(100% 0 0 0);
+    translate: 0 18px;
+  }
+}
+
+@keyframes hero-visual {
+  from {
+    visibility: hidden;
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
 @media (max-width: 1024px) {
   .hero {
     display: flex;

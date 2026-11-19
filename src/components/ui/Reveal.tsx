@@ -1,5 +1,5 @@
-import { useRef, type ReactNode } from "react";
-import { gsap, MOTION_OK, useGSAP } from "../../lib/gsap";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { whenReached } from "../../lib/inView";
 
 type Props = {
   children: ReactNode;
@@ -8,6 +8,7 @@ type Props = {
   y?: number;
 };
 
+/** Fades and lifts its content in once it scrolls into view ([data-reveal] in global.css). */
 export default function Reveal({
   children,
   className,
@@ -16,26 +17,26 @@ export default function Reveal({
 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
 
-  useGSAP(
-    () => {
-      const element = ref.current;
-      if (!element) return;
-      gsap.matchMedia().add(MOTION_OK, () => {
-        gsap.from(element, {
-          y,
-          autoAlpha: 0,
-          duration: 1.1,
-          delay,
-          ease: "power3.out",
-          scrollTrigger: { trigger: element, start: "top 90%", once: true },
-        });
-      });
-    },
-    { scope: ref },
-  );
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    return whenReached(element, 0.9, () => {
+      element.dataset.reveal = "in";
+    });
+  }, []);
 
   return (
-    <div ref={ref} className={className}>
+    <div
+      ref={ref}
+      className={className}
+      data-reveal=""
+      style={
+        {
+          "--reveal-y": `${y}px`,
+          "--reveal-delay": `${delay}s`,
+        } as CSSProperties
+      }
+    >
       {children}
     </div>
   );

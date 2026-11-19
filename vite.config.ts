@@ -31,7 +31,44 @@ function contentSecurityPolicy(connectSources: string[]): Plugin {
     ],
   };
 }
+// The app renders text before CSS-discovered fonts arrive; preloading them stops the hero shifting when they swap in.
+const PRELOADED_FONTS = [
+  "big-shoulders-display",
+  "geist",
+  "geist-mono",
+  "unbounded",
+];
 
+function preloadFonts(base: string): Plugin {
+  return {
+    name: "prp-preload-fonts",
+    apply: "build",
+    transformIndexHtml: {
+      order: "post",
+      handler: (_html, { bundle }) =>
+        PRELOADED_FONTS.map((family) => {
+          const pattern = new RegExp(
+            `^assets/${family}-latin-wght-normal-[\\w-]+\\.woff2$`,
+          );
+          const font = Object.keys(bundle ?? {}).find((file) =>
+            pattern.test(file),
+          );
+          if (!font) throw new Error(`No latin woff2 file for ${family}`);
+          return {
+            tag: "link",
+            attrs: {
+              rel: "preload",
+              href: `${base}${font}`,
+              as: "font",
+              type: "font/woff2",
+              crossorigin: "",
+            },
+            injectTo: "head",
+          };
+        }),
+    },
+  };
+}
 type Page = {
   file: string;
   /** Canonical path; null keeps the page out of search results. */
@@ -170,7 +207,12 @@ export default defineConfig(({ mode }) => {
 
   return {
     base: env.VITE_BASE || "/",
-    plugins: [react(), contentSecurityPolicy(connectSources), sitePages()],
+    plugins: [
+      react(),
+      contentSecurityPolicy(connectSources),
+      preloadFonts(env.VITE_BASE || "/"),
+      sitePages(),
+    ],
     build: {
       // Never inline fonts as data: URLs; the CSP only allows font-src 'self'.
       assetsInlineLimit: (filePath: string) =>

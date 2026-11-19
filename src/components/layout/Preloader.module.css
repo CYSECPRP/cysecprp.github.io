@@ -34,6 +34,11 @@
   visibility: hidden;
 }
 
+.line[data-shown="true"] {
+  visibility: visible;
+  animation: line-in 0.25s cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+
 .ok {
   color: var(--accent);
   opacity: 0;
@@ -69,5 +74,11 @@
 @keyframes caret {
   50% {
     opacity: 0;
+  }
+}
+
+@keyframes line-in {
+  from {
+    clip-path: inset(0 100% 0 0);
   }
 }

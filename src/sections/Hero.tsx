@@ -27,22 +27,8 @@ export default function Hero() {
   useGSAP(
     () => {
       if (!play) return;
+      // The entrance itself is CSS (Hero.module.css); these tie the layers to scrolling.
       gsap.matchMedia().add(MOTION_OK, () => {
-        gsap.from("[data-hero-fade]", {
-          autoAlpha: 0,
-          y: 18,
-          duration: 1,
-          ease: "power3.out",
-          stagger: 0.08,
-          delay: 0.35,
-        });
-        gsap.from("[data-hero-visual]", {
-          autoAlpha: 0,
-          scale: 0.94,
-          duration: 1.6,
-          ease: "power3.out",
-        });
-
         const scrub = {
           trigger: root.current,
           start: "top top",
@@ -75,6 +61,7 @@ export default function Hero() {
       id="top"
       ref={root}
       className={styles.hero}
+      data-play={play ? "" : undefined}
       aria-labelledby="hero-title"
     >
       <div className={styles.dots} aria-hidden="true" />

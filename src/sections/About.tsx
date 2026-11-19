@@ -28,7 +28,8 @@ function WordReveal({ text, className }: { text: string; className?: string }) {
       gsap.matchMedia().add(MOTION_OK, () => {
         gsap.fromTo(
           element.querySelectorAll("[data-word]"),
-          { opacity: 0.16 },
+          // Unread words stay above 3:1 contrast against the ink background.
+          { opacity: 0.4 },
           {
             opacity: 1,
             ease: "none",

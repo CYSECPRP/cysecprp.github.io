@@ -31,16 +31,12 @@ export default function Preloader() {
         },
         0,
       );
+      // Lines type in with CSS; a GSAP tween would read their styles and force an early full-page layout.
       gsap.utils
         .toArray<HTMLElement>("[data-line]", element)
         .forEach((line, index) => {
           const at = 0.1 + index * 0.45;
-          timeline.fromTo(
-            line,
-            { autoAlpha: 0, y: 6 },
-            { autoAlpha: 1, y: 0, duration: 0.25, ease: "power2.out" },
-            at,
-          );
+          timeline.set(line, { attr: { "data-shown": "true" } }, at);
           timeline.set(line, { attr: { "data-done": "true" } }, at + 0.35);
         });
       timeline.call(revealBoot, undefined, "+=0.2");

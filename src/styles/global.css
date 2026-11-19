@@ -201,6 +201,31 @@ body::after {
   );
 }
 
+/* Scroll reveals (components/ui/Reveal.tsx); an animation, so classes keep their own transitions. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 var(--reveal-y, 32px);
+  }
+
+  [data-reveal="in"] {
+    visibility: visible;
+    opacity: 1;
+    translate: none;
+    animation: reveal-in 1.1s cubic-bezier(0.25, 1, 0.5, 1) both;
+    animation-delay: var(--reveal-delay, 0s);
+  }
+}
+
+@keyframes reveal-in {
+  from {
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 var(--reveal-y, 32px);
+  }
+}
+
 /* Cursor-following glow; trackSpotlight (lib/interactions.ts) feeds --spot-x / --spot-y. */
 .spotlight {
   position: relative;

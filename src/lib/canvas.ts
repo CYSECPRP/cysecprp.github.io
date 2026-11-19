@@ -30,11 +30,11 @@ export function runCanvasLoop(
     draw(ctx, width, height, animate ? (now - start) / 1000 : staticTime);
   };
 
-  const resize = () => {
-    const rect = canvas.getBoundingClientRect();
+  // The observer already knows the box size; reading layout here would force a full re-layout.
+  const resize = ([entry]: ResizeObserverEntry[]) => {
     const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
-    width = rect.width;
-    height = rect.height;
+    width = entry.contentRect.width;
+    height = entry.contentRect.height;
     canvas.width = Math.max(1, Math.round(width * dpr));
     canvas.height = Math.max(1, Math.round(height * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -53,11 +53,16 @@ export function runCanvasLoop(
       frame = requestAnimationFrame(loop);
   };
 
+  let sized = false;
   const resizeObserver = new ResizeObserver(resize);
-  resizeObserver.observe(canvas);
   const intersectionObserver = new IntersectionObserver(
     (entries) => {
       visible = entries.some((entry) => entry.isIntersecting);
+      // The bitmap is allocated and drawn only once the canvas first comes near the screen.
+      if (visible && !sized) {
+        sized = true;
+        resizeObserver.observe(canvas);
+      }
       update();
     },
     { rootMargin: "120px" },
